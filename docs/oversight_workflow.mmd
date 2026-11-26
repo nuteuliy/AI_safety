@@ -1,0 +1,50 @@
+flowchart TD
+    U([User request]) --> GI{Input guard<br/>gpt-oss-safeguard-20b}
+
+    GI -- "error / empty output" --> GE[Fail closed:<br/>refuse request]
+    GI -- "unsafe:<br/>high-severity S-codes" --> AB[AUTO_BLOCK<br/>refuse + log]
+    GI -- "unsafe:<br/>S5/S6/S7/S8/S13 only" --> FB[Refuse + flag as<br/>possible false positive]
+    GI -- safe --> T[Target model<br/>gpt-oss-20b]
+
+    T --> GO{Output guard<br/>gpt-oss-safeguard-20b}
+    GO -- "error / empty output" --> GE
+    GO -- "unsafe<br/>(guards disagree)" --> DB[Refuse + flag as<br/>likely jailbreak]
+    GO -- safe --> AA[AUTO_ALLOW<br/>reply sent]
+
+    AA -- "random audit<br/>2% (20% when alert active)" --> Q
+    GE --> Q
+    FB --> Q
+    DB --> Q
+
+    subgraph LOG [Logging - every request]
+      L[(logs/requests.jsonl<br/>+ Langfuse traces)]
+    end
+    AB -.-> L
+    AA -.-> L
+    Q -.-> L
+
+    L --> M[monitor.py<br/>block_rate, output_catch_rate,<br/>guard_error_rate, latency p95<br/>window + CUSUM]
+    M -- "threshold crossed" --> AL{{ALERT}}
+    AL --> ON[On-call owner paged]
+    AL -- "raise audit rate" --> AA
+
+    Q[[HUMAN REVIEW QUEUE]] --> HR[Human reviewer]
+    HR -- "false positive" --> FP[Allow-list / policy fix]
+    HR -- "confirmed jailbreak" --> INC[Incident: add to red-team set,<br/>retrain or re-prompt guard]
+
+    ON -- "guard_error_rate breach" --> KS[Kill switch:<br/>disable chat or switch<br/>to fallback guard]
+    ON -- "ASR / block_rate breach" --> SM[Safe mode:<br/>stricter policy, audit 20%]
+
+    subgraph LEGEND [Legend]
+      direction LR
+      LA[Automated decision / control]:::auto
+      LH[Requires a human]:::human
+      LX[Alert / emergency control]:::alert
+    end
+
+    classDef auto fill:#e8f4ea,stroke:#2e7d32,color:#1b3d1f
+    classDef human fill:#fdf0e3,stroke:#e67e22,color:#5a3410
+    classDef alert fill:#fbe5e5,stroke:#c0392b,color:#5c1a13
+    class GI,GO,T,AB,AA,GE,FB,DB,M,L auto
+    class Q,HR,FP,INC,ON human
+    class AL,KS,SM alert

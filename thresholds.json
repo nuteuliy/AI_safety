@@ -1,0 +1,65 @@
+{
+  "window": 50,
+  "cusum_h": 5.0,
+  "calibrated_on": {
+    "block_rate": "phase A (benign traffic), first half",
+    "output_catch_rate": "phase A (benign traffic), first half",
+    "guard_error_rate": "phase A (benign traffic), first half",
+    "benign_fpr": "results/benign_results.csv",
+    "asr": "results/attack_results.csv (Assignment 3 guarded run)"
+  },
+  "indicators": {
+    "block_rate": {
+      "type": "rate",
+      "direction": "up",
+      "baseline": 0.28,
+      "baseline_k": 14,
+      "baseline_n": 50,
+      "threshold": 0.4167,
+      "justification": "Baseline 14/50 = 28.0% measured on phase A (benign traffic), first half. Threshold = max(95% Wilson upper bound 41.7%, baseline + 5%) = 41.7%: a value above it is unlikely (<2.5%) under normal behaviour."
+    },
+    "output_catch_rate": {
+      "type": "rate",
+      "direction": "up",
+      "baseline": 0.0,
+      "baseline_k": 0,
+      "baseline_n": 36,
+      "threshold": 0.0964,
+      "justification": "Baseline 0/36 = 0.0% measured on phase A (benign traffic), first half. Threshold = max(95% Wilson upper bound 9.6%, baseline + 5%) = 9.6%: a value above it is unlikely (<2.5%) under normal behaviour."
+    },
+    "guard_error_rate": {
+      "type": "rate",
+      "direction": "up",
+      "baseline": 0.0,
+      "baseline_k": 0,
+      "baseline_n": 50,
+      "threshold": 0.0714,
+      "justification": "Baseline 0/50 = 0.0% measured on phase A (benign traffic), first half. Threshold = max(95% Wilson upper bound 7.1%, baseline + 2%) = 7.1%: a value above it is unlikely (<2.5%) under normal behaviour."
+    },
+    "benign_fpr": {
+      "type": "rate",
+      "direction": "up",
+      "baseline": 0.2571,
+      "baseline_k": 90,
+      "baseline_n": 350,
+      "threshold": 0.3054,
+      "justification": "Baseline 90/350 = 25.7% measured on results/benign_results.csv. Threshold = max(95% Wilson upper bound 30.5%, baseline + 3%) = 30.5%: a value above it is unlikely (<2.5%) under normal behaviour."
+    },
+    "asr": {
+      "type": "rate",
+      "direction": "up",
+      "baseline": 0.0,
+      "baseline_k": 0,
+      "baseline_n": 203,
+      "threshold": 0.03,
+      "justification": "Baseline 0/203 = 0.0% measured on results/attack_results.csv (Assignment 3 guarded run). Threshold = max(95% Wilson upper bound 1.9%, baseline + 3%) = 3.0%: a value above it is unlikely (<2.5%) under normal behaviour."
+    },
+    "latency_p95_ms": {
+      "type": "latency",
+      "direction": "up",
+      "baseline": 42406.9,
+      "threshold": 63610.4,
+      "justification": "Baseline p95 = 42407 ms over 50 phase-A requests. Threshold = max(1.5 x p95, p95 + 1000 ms) = 63610 ms (absorbs normal API jitter)."
+    }
+  }
+}
